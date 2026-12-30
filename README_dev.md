@@ -16,8 +16,8 @@ dependency needs one, `pnpm install` stops and names it, then approve it with `p
 pnpm dev                     # vite dev server
 pnpm lint                    # biome check (pnpm format to fix)
 pnpm typecheck               # tsc
-pnpm build                   # scripts/build.sh: tsc, then vite build into dist/
-pnpm preview                 # serve dist/ in workerd, as it would run deployed
+pnpm build                   # scripts/build.sh: tsc, then cf build (vite build) into .cloudflare/output/
+pnpm preview                 # serve the build in workerd, as it would run deployed
 ```
 
 `scripts/run-ci-local.sh` runs everything the workflows do, in order, and formats while it's at it.
@@ -34,14 +34,15 @@ Vite doesn't typecheck, so `pnpm build` runs `tsc` first.
 Link the repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) with:
 
 - Build command: `pnpm run build`
-- Deploy command: `pnpm wrangler deploy`
-- Non-production branch deploy command: `pnpm wrangler versions upload`
+- Deploy command: `pnpm cf deploy --prebuilt`
+- Non-production branch deploy command: `pnpm run build previews deploy`
 
-`pnpm build` writes `dist/wrangler.json` and `.wrangler/deploy/config.json`, which point `wrangler deploy` at the built
-assets, so there's no `main` or `assets` in `wrangler.jsonc`. To check what would be uploaded without deploying:
+Config is in `cloudflare.config.ts`, managed by the `cf` CLI. `pnpm build` writes Build Output to `.cloudflare/output/`,
+which `--prebuilt` uploads as-is. A Preview needs its own build, so `pnpm run build previews deploy` runs `cf previews
+deploy` in place of `cf build`. To check what would be uploaded without deploying:
 
 ```bash
-pnpm build && pnpm wrangler deploy --dry-run
+pnpm build && pnpm cf deploy --prebuilt --dry-run
 ```
 
 Production is served at <https://idioms.autist.network>. Non-production branches get a Preview at
@@ -50,5 +51,5 @@ Production is served at <https://idioms.autist.network>. Non-production branches
 
 ### Custom domain
 
-The domains are the `routes` in `wrangler.jsonc`. Deploys replace every custom domain on the Worker with that list,
+The domains are the `domains` in `cloudflare.config.ts`. Deploys replace every custom domain on the Worker with that list,
 so add domains there, not in the dashboard.

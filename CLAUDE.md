@@ -3,9 +3,10 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 A static single-page site that generates nonsense idioms by mixing up the nouns from real ones. Built from
-`kism/cloudflare-page-template`: Vite with the Cloudflare Vite plugin builds an assets-only Worker into `dist/`, served at
-`idioms.autist.network`. Deployment happens by linking the repo in Cloudflare Workers. See `README_dev.md` for commands
-and deploy details.
+`kism/cloudflare-page-template`: Vite with the Cloudflare Vite plugin builds an assets-only Worker into
+`.cloudflare/output/`, served at `idioms.autist.network`. Worker config is in `cloudflare.config.ts`, managed by the
+`cf` CLI. Deployment happens by linking the repo in Cloudflare Workers. See `README_dev.md` for commands and deploy
+details.
 
 ## Commands
 
